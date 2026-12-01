@@ -80,7 +80,9 @@ export class MemberReplacer {
                 let rows: any[];
                 try {
                     rows = await connection.runSQL(
-                        `SELECT SRCSEQ, SRCDTA FROM QTEMP.${aliasName} ORDER BY SRCSEQ`
+                        // RRN order matches PFGREP's line numbering (arrival order); SRCSEQ can be
+                        // unsorted or duplicated (e.g. all zero), so never key on it.
+                        `SELECT RRN(A) AS RRN, SRCDTA FROM QTEMP.${aliasName} A ORDER BY RRN(A)`
                     );
                 } catch (e: any) {
                     console.error(`[MemberReplacer] runSQL read failed:`, e?.message);
@@ -105,9 +107,9 @@ export class MemberReplacer {
                     }
 
                     const row = rows[idx];
-                    const srcseq = row.SRCSEQ;
+                    const rrn = Number(row.RRN);
                     const original = String(row.SRCDTA ?? '').trimEnd();
-                    console.log(`[MemberReplacer] line ${lineNumber} (SRCSEQ=${srcseq}): ${JSON.stringify(original)}`);
+                    console.log(`[MemberReplacer] line ${lineNumber} (RRN=${rrn}): ${JSON.stringify(original)}`);
 
                     const found = request.caseSensitive
                         ? original.includes(request.searchTerm)
@@ -128,12 +130,12 @@ export class MemberReplacer {
 
                     try {
                         await connection.runSQL(
-                            `UPDATE QTEMP.${aliasName} SET SRCDTA = ? WHERE SRCSEQ = ${srcseq}`,
-                            { bindings: [replaced] }
+                            `UPDATE QTEMP.${aliasName} A SET SRCDTA = ? WHERE RRN(A) = ?`,
+                            { bindings: [replaced, rrn] }
                         );
-                        console.log(`[MemberReplacer] UPDATE succeeded for SRCSEQ=${srcseq}`);
+                        console.log(`[MemberReplacer] UPDATE succeeded for RRN=${rrn}`);
                     } catch (e: any) {
-                        console.error(`[MemberReplacer] UPDATE failed for SRCSEQ=${srcseq}:`, e?.message);
+                        console.error(`[MemberReplacer] UPDATE failed for RRN=${rrn}:`, e?.message);
                         const isAuth = e?.message?.toLowerCase().includes('authority') ||
                                        e?.message?.toLowerCase().includes('permission');
                         lineResults.push({
@@ -181,6 +183,7 @@ export class MemberReplacer {
 
     private static replaceAllCaseInsensitive(str: string, search: string, replace: string): string {
         const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return str.replace(new RegExp(escaped, 'gi'), replace);
+        // Function replacer so '$&', '$1' etc. in the replace term stay literal
+        return str.replace(new RegExp(escaped, 'gi'), () => replace);
     }
 }

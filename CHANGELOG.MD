@@ -5,7 +5,7 @@ All notable changes to the "PFGREP Search for IBM i" extension will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.0] - 2026-07-09
+## [1.2.0] - 2026-12-01
 
 ### 🔄 Search & Replace — Mass Source Member Updates
 
@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SQL ALIAS pattern: `CREATE ALIAS QTEMP.PFAxxxxxxx FOR library.file(member)` avoids job-context issues and correctly scopes member access for both SELECT and UPDATE
 - Unique alias names via static counter (`PFA0000001`, `PFA0000002`, ...) prevent collisions when up to 5 members are processed in parallel
 - Parameterized `UPDATE` using `?` binding avoids SQL string-splitting on semicolons present in source content
+- Lines are read and updated by relative record number (`RRN()`), not `SRCSEQ`, so members with unsorted or duplicate sequence numbers update only the selected line
+- Case-insensitive replace treats `$` in the replace term literally
 - `QSYS2.SYSPARTITIONSTAT` used for member source-type lookup — works without `getMemberInfo()` which is absent on older Code for IBM i versions
 - Added `ReplaceRequest`, `OccurrenceSelection`, `OccurrenceResult`, `ReplaceResult` interfaces to `src/types/interfaces.ts`
 - Added `runSQL()` to the `IBMiConnection` interface to expose parameterized query support
