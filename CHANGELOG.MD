@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Member type display** — Replace preview window now shows `MEMBERNAME.sourcetype` (e.g. `BACKITUP.rpgle`) using a live SQL query
 - **Syntax-highlighted member open** — Clicking a search result in the tree view now opens the member with its correct source type, enabling syntax highlighting in VS Code
 
+### Documentation
+- **PFGREP version** — README states the supported PFGREP versions (0.5 or later, 0.6 included) and points to the PFGREP project page for installation instead of a pinned 0.5.1 download command
+
 ### Technical Changes
 - Added `src/core/memberReplacer.ts` — Replace engine using SQL ALIASes scoped to QTEMP for correct per-member read/write access (V7.3 compatible; uses DROP + CREATE pattern since `CREATE OR REPLACE ALIAS` requires V7.4)
 - Added `src/ui/replaceWindow.ts` — WebviewPanel for the preview tree and live results UI

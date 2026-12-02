@@ -14,20 +14,23 @@ A lightning-fast VS Code extension that brings the power of PFGREP to your IBM i
 
 ### Prerequisites
 ✅ **Code for IBM i Extension**: Must be installed and connected to your IBM i system
-✅ **PFGREP Utility**: Must be installed on your IBM i system. You need to install it once
+✅ **PFGREP Utility, version 0.5 or later**: Must be installed on your IBM i system. You need to install it once
+
+##### Which PFGREP version?
+This extension works with **PFGREP 0.5 or later**, including the current **0.6**. Version 0.5 added the `-A` (context lines) and `-m` (match limit) options the extension uses. 0.5.1 or later is recommended, because it fixed incorrect matches caused by wrong record counts. Older versions (0.4 and earlier) will not work.
 
 ##### How to Install PFGREP on IBM i?
-You only need to do this **once per IBM i system**. 
-Connect to your IBM i terminal (SSH or QP2TERM) and run:
-1. **Run this command:**
-   ```bash
-   /QOpenSys/pkgs/bin/wget https://github.com/SeidenGroup/pfgrep/releases/download/v0.5.1/pfgrep-0.5.1-0seiden.ibmi7.2.ppc64.rpm && /QOpenSys/pkgs/bin/yum install pfgrep-0.5.1-0seiden.ibmi7.2.ppc64.rpm
-   ```
-2. **Verify installation:**
-   ```bash
-   which pfgrep
-   # Should return: /QOpenSys/pkgs/bin/pfgrep
-   ```
+You only need to do this **once per IBM i system**. Follow the installation steps on the PFGREP project page by Seiden Group:
+
+👉 **[PFGREP installation instructions](https://github.com/SeidenGroup/pfgrep#installation)**. Download the latest `.rpm` from [PFGREP releases](https://github.com/SeidenGroup/pfgrep/releases) and install it with `yum`. Use `yum update` instead of `yum install` if you already have an older version.
+
+The extension runs PFGREP from `/QOpenSys/pkgs/bin/pfgrep`, which is where the RPM installs it. To check your installation, run this in an IBM i terminal (SSH or QP2TERM):
+```bash
+which pfgrep
+# Should return: /QOpenSys/pkgs/bin/pfgrep
+pfgrep -V
+# Prints the installed PFGREP version
+```
 
 ### Install Extension
 1. Install "Fast & PF-urious Search" from VS Code Marketplace
@@ -348,21 +351,23 @@ Result: All QCMDEXC calls with surrounding code for context
 
 ### "PFGREP is not installed" Error
 
-**This is the #1 most common issue!** PFGREP must be installed on your IBM i system.
+**This is the #1 most common issue!** PFGREP 0.5 or later must be installed on your IBM i system.
 
 **Solution:**
-1. Connect to IBM i terminal (SSH or 5250)
-2. Run this command:
-   ```bash
-   wget https://github.com/SeidenGroup/pfgrep/releases/download/v0.5.1/pfgrep-0.5.1-0seiden.ibmi7.2.ppc64.rpm && yum install pfgrep-0.5.1-0seiden.ibmi7.2.ppc64.rpm
-   ```
-3. Verify installation works:
+1. Install PFGREP by following the [PFGREP installation instructions](https://github.com/SeidenGroup/pfgrep#installation) (see [Prerequisites](#prerequisites))
+2. Verify installation works, in an IBM i terminal (SSH or QP2TERM):
    ```bash
    which pfgrep
    # Should return: /QOpenSys/pkgs/bin/pfgrep
+   pfgrep -V
+   # Should show version 0.5 or later
    ```
-4. Restart VS Code
-5. Try your search again
+3. Restart VS Code
+4. Try your search again
+
+### Search Fails or Context Lines Don't Work
+
+If PFGREP is installed but searches fail with an option error, your PFGREP is probably older than 0.5. Check it with `pfgrep -V` and update it with `yum update` (see [Prerequisites](#prerequisites)).
 
 ### "Not connected to IBM i" Error
 
